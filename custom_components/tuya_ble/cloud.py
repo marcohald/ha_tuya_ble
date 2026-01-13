@@ -174,6 +174,9 @@ class HASSTuyaBLEDeviceManager(AbstaractTuyaBLEDeviceManager):
         )
         if devices_response.get(TUYA_RESPONSE_RESULT):
             devices = devices_response.get(TUYA_RESPONSE_RESULT)
+            _LOGGER.debug(
+                "Tuya Cloud Devices Response: %s", json.dumps(devices_response)
+            )
             if isinstance(devices, Iterable):
                 for device in devices:
                     fi_response = await self._hass.async_add_executor_job(
@@ -278,6 +281,10 @@ class HASSTuyaBLEDeviceManager(AbstaractTuyaBLEDeviceManager):
         credentials: dict[str, any] | None = None
         result: TuyaBLEDeviceCredentials | None = None
 
+        _LOGGER.debug(
+            "get_device_credentials address: %s, force: %s", address, force_update
+        )
+
         if not force_update and self._has_credentials(self._data):
             credentials = self._data.copy()
         else:
@@ -300,6 +307,16 @@ class HASSTuyaBLEDeviceManager(AbstaractTuyaBLEDeviceManager):
 
             if item:
                 credentials = item.credentials.get(address)
+                _LOGGER.debug(
+                    "Credentials found for %s : %s", address, json.dumps(credentials)
+                )
+            else:
+                _LOGGER.debug("No credentials found for %s", address)
+                if item:
+                    _LOGGER.debug(
+                        "Available credentials keys: %s",
+                        json.dumps(list(item.credentials.keys())),
+                    )
 
         if credentials:
             result = TuyaBLEDeviceCredentials(
