@@ -292,6 +292,9 @@ class TuyaBLEConfigFlow(ConfigFlow, domain=DOMAIN):
                 discovery_info.address, raise_on_progress=False
             )
             self._abort_if_unique_id_configured()
+            _LOGGER.debug(
+                "Requesting credentials for %s", discovery_info.address
+            )
             credentials = await self._manager.get_device_credentials(
                 discovery_info.address, self._get_device_info_error, True
             )
@@ -299,6 +302,11 @@ class TuyaBLEConfigFlow(ConfigFlow, domain=DOMAIN):
             if credentials is None:
                 self._get_device_info_error = True
                 errors["base"] = "device_not_registered"
+                if self._manager.data:
+                    _LOGGER.debug(
+                        "Current Manager Data keys: %s",
+                        json.dumps(list(self._manager.data.keys())),
+                    )
             else:
                 return self.async_create_entry(
                     title=local_name,
